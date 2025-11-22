@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GoalSpot — Newsy piłkarskie i Live Scores</title>
+  <style>
+    :root{
+      --accent:#0b72b9;
+      --dark:#111;
+      --muted:#666;
+      --card:#fff;
+      --bg:#f1f3f6;
+      --shadow: 0 6px 18px rgba(12,18,30,0.08);
+      font-family: Inter, system-ui, Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--dark);line-height:1.45;}
+
+    /* top ticker */
+    .ticker-wrap{background:#052A4E;color:#fff;padding:8px 12px;display:flex;align-items:center;gap:12px;overflow:hidden}
+    .ticker-label{font-weight:700;font-size:13px}
+    .ticker{white-space:nowrap;display:inline-block;will-change:transform;animation:scroll 24s linear infinite}
+    @keyframes scroll {
+      0%{transform:translateX(100%)}
+      100%{transform:translateX(-100%)}
+    }
+    .ticker-controls{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+    /* header */
+    header{
+      background:linear-gradient(90deg,var(--accent), #135ea3);
+      color:white;padding:12px 18px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:20;
+    }
+    .logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:white}
+    .logo img{width:56px;height:56px;object-fit:cover;border-radius:8px;background:#fff2}
+    .brand{font-weight:800;font-size:20px;letter-spacing:0.5px}
+    nav{margin-left:auto;display:flex;gap:8px;align-items:center}
+    nav a{
+      color:white;text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:600;cursor:pointer;
+      user-select:none;
+      transition: background 0.3s;
+    }
+    nav a:hover, nav a.active {
+      background:rgba(255,255,255,0.15);
+    }
+
+    /* layout */
+    .container{max-width:1100px;margin:18px auto;padding:0 16px}
+    .topbar{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+    .search{flex:1;display:flex;gap:8px}
+    .search input{flex:1;padding:10px;border-radius:10px;border:1px solid #e6e9ee;background:white}
+    .filters{display:flex;gap:8px;flex-wrap:wrap}
+    .filter{background:white;padding:8px 10px;border-radius:8px;border:1px solid #e3e6ea;cursor:pointer;font-weight:700}
+    .filter.active{border-color:var(--accent);box-shadow:var(--shadow)}
+
+    .layout{display:grid;grid-template-columns:1fr 320px;gap:18px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+    .card{background:var(--card);border-radius:10px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+    .thumb{height:160px;background:#eee}
+    .thumb img{width:100%;height:100%;object-fit:cover}
+    .body{padding:12px;flex:1;display:flex;flex-direction:column}
+    .meta{font-size:12px;color:var(--muted);margin-bottom:8px}
+    .title{font-weight:800;margin:0 0 8px}
+    .excerpt{flex:1;color:#333;font-size:14px}
+    .actions{display:flex;justify-content:space-between;align-items:center;padding:12px;border-top:1px solid #f1f1f1}
+    .btn{background:var(--accent);color:#fff;padding:8px 12px;border-radius:10px;text-decoration:none;font-weight:800;border:none;cursor:pointer; user-select:none;}
+    .btn.ghost{background:transparent;color:var(--accent);border:2px solid rgba(255,255,255,0.12)}
+
+    aside{display:flex;flex-direction:column;gap:12px}
+
+    .widget{background:white;padding:12px;border-radius:10px;box-shadow:var(--shadow)}
+
+    footer{margin:26px 0;color:var(--muted);text-align:center;font-size:14px}
+
+    /* modal */
+    .modal-back{position:fixed;inset:0;background:rgba(8,10,14,0.45);display:flex;align-items:center;justify-content:center;z-index:40}
+    .modal{width:760px;max-width:95%;background:white;border-radius:12px;overflow:hidden}
+    .modal .head{padding:12px;border-bottom:1px solid #f1f1f1;display:flex;justify-content:space-between;align-items:center}
+    .modal .content{padding:12px;max-height:70vh;overflow:auto}
+    .editor-toolbar{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+    .editor-toolbar button{padding:8px;border-radius:6px;border:1px solid #eee;background:#fafafa;cursor:pointer}
+
+    .editor-area{border:1px solid #e7e9ef;border-radius:8px;padding:12px;min-height:160px;background:#fff}
+
+    @media (max-width:920px){
+      .layout{grid-template-columns:1fr}
+      nav{display:none}
+    }
+
+    /* Live Scores section */
+    .tabs {display: flex;gap: 12px;margin-bottom: 12px;border-bottom: 2px solid var(--accent);}
+    .tabs button {padding: 8px 16px;background: white;border: 1px solid var(--accent);border-bottom: none;border-radius: 10px 10px 0 0;font-weight: 700;cursor: pointer;user-select: none;color: var(--accent);transition: background-color 0.3s;}
+    .tabs button.active {background: var(--accent);color: white;border-color: var(--accent);cursor: default;}
+    .tab-content {background: white;padding: 12px;border-radius: 0 10px 10px 10px;box-shadow: var(--shadow);min-height: 400px;overflow-y: auto;}
+
+    table {width: 100%;border-collapse: collapse;font-size: 14px;}
+    table thead {background: var(--accent);color: white;}
+    table th, table td {padding: 8px 10px;border: 1px solid #ddd;text-align: center;}
+    table th {user-select: none;}
+    table tbody tr:nth-child(even) {background: #f9f9f9;}
+
+    .live-match {border: 1px solid #ddd;border-radius: 8px;padding: 12px;margin-bottom: 12px;background: #fff;display: flex;justify-content: space-between;align-items: center;user-select: none;}
+    .live-match .teams {font-weight: 700;font-size: 16px;flex: 1;}
+    .live-match .score {font-weight: 800;font-size: 18px;min-width: 70px;text-align: center;}
+    .live-match .events {min-width: 120px;display: flex;gap: 8px;justify-content: flex-end;font-size: 14px;}
+    .event {padding: 2px 6px;border-radius: 4px;font-weight: 700;color: white;user-select: none;}
+    .event.goal {background: #0b72b9;}
+    .event.yellow {background: #f1c40f; color: black;}
+    .event.red {background: #e74c3c;}
+    .event.minute {font-weight: 600;font-size: 12px;margin-left: 4px;color: var(--muted);user-select:none;}
+
+    form {display: flex;flex-direction: column;gap: 8px;max-width: 460px;}
+    form input, form select {padding: 8px 12px;border-radius: 8px;border: 1px solid #e6e9ee;font-size: 14px;}
+    form label {font-weight: 600;user-select:none;}
+    form button {width: fit-content;margin-top: 12px;}
+  </style>
+</head>
+<body>
+
+  <!-- ticker -->
+  <div class="ticker-wrap">
+    <div class="ticker-label">Z ostatniej chwili:</div>
+    <div id="ticker" class="ticker">Ładowanie newsów...</div>
+    <div class="ticker-controls">
+      <button class="btn" onclick="openAddNews()">+ Dodaj news</button>
+      <button class="btn" onclick="pauseTicker()">Pauza</button>
+    </div>
+  </div>
+
+  <header>
+    <a class="logo" href="#" onclick="goHome();return false;">
+      <img src='/mnt/data/A_2D_digital_graphic_design_features_the_logo_of_".png' alt="GoalSpot logo" onerror="this.style.display='none'">
+      <div>
+        <div class="brand">GoalSpot</div>
+        <div style="font-size:12px;opacity:.95">Najświeższe newsy piłkarskie</div>
+      </div>
+    </a>
+
+    <nav aria-label="Główne menu" id="mainNav">
+      <a href="#" data-tab="news" class="active" onclick="switchTab(event, 'news')">Newsy</a>
+      <a href="#" data-tab="transfery" onclick="switchTab(event, 'transfery')">Transfery</a>
+      <a href="#" data-tab="ucl" onclick="switchTab(event, 'ucl')">Liga Mistrzów</a>
+      <a href="#" data-tab="pl" onclick="switchTab(event, 'pl')">Premier League</a>
+      <a href="#" data-tab="laliga" onclick="switchTab(event, 'laliga')">LaLiga</a>
+      <a href="#" data-tab="seriea" onclick="switchTab(event, 'seriea')">Serie A</a>
+      <a href="#" data-tab="livescores" onclick="switchTab(event, 'livescores')">LIVE SCORES</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- NEWS & ARTICLES VIEW -->
+    <section id="newsSection" class="topbar layout-section">
+      <div class="topbar">
+        <div class="search">
+          <input id="search" placeholder="Szukaj artykułów, drużyn, piłkarzy..." oninput="renderCards()" />
+          <button class="btn" onclick="openAddForm()">+ Dodaj newsa</button>
+        </div>
+        <div class="filters" id="filters">
+          <div class="filter active" data-cat="all" onclick="applyFilter('all')">Wszystkie</div>
+          <div class="filter" data-cat="transfery" onclick="applyFilter('transfery')">Transfery</div>
+          <div class="filter" data-cat="ucl" onclick="applyFilter('ucl')">Liga Mistrzów</div>
+          <div class="filter" data-cat="pl" onclick="applyFilter('pl')">Premier League</div>
+          <div class="filter" data-cat="laliga" onclick="applyFilter('laliga')">LaLiga</div>
+          <div class="filter" data-cat="seriea" onclick="applyFilter('seriea')">Serie A</div>
+        </div>
+      </div>
+
+      <section class="layout">
+        <div>
+          <div id="articles" class="grid"></div>
+        </div>
+
+        <aside>
+          <div class="widget">
+            <h4 style="margin:0 0 8px">Najpopularniejsze ligi</h4>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <button class="filter" onclick="applyFilter('pl')">Premier League</button>
+              <button class="filter" onclick="applyFilter('laliga')">LaLiga</button>
+              <button class="filter" onclick="applyFilter('seriea')">Serie A</button>
+              <button class="filter" onclick="applyFilter('bundes')">Bundesliga</button>
+              <button class="filter" onclick="applyFilter('ucl')">Liga Mistrzów</button>
+            </div>
+          </div>
+
+          <div class="widget">
+            <h4 style="margin:0 0 8px">O GoalSpot</h4>
+            <div style="color:var(--muted);font-size:14px">
+              Prosty portal z newsami o piłce nożnej. Artykuły i transfery są przechowywane lokalnie w Twojej przeglądarce.
+            </div>
+          </div>
+
+          <div class="widget">
+            <h4 style="margin:0 0 8px">Zarządzanie</h4>
+            <div style="display:flex;gap:8px">
+              <button class="btn" onclick="exportData()">Eksportuj JSON</button>
+              <button class="btn" onclick="importDataPrompt()">Importuj JSON</button>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </section>
+
+    <!-- LIVE SCORES SECTION -->
+    <section id="liveScoresSection" style="display:none;">
+      <!-- reszta kodu Live Scores bez zmian -->
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2025 GoalSpot - Wszelkie prawa zastrzeżone.
+  </footer>
+
+  <script>
+    // --- TICKER ---
+    let tickerInterval = null;
+    let tickerPaused = false;
+
+    let transfers = [
+      "Lewandowski strzela gola w Barcelonie",
+      "Mbappe asystuje w PSG",
+      "Haaland najlepszym strzelcem sezonu",
+      "Messi wraca do PSG"
+    ];
+
+    function renderTicker() {
+      const ticker = document.getElementById('ticker');
+      ticker.textContent = transfers.join('   ⚽️   ');
+    }
+    function pauseTicker(){
+      if(tickerPaused){
+        document.getElementById('ticker').style.animationPlayState = 'running';
+        tickerPaused = false;
+      } else {
+        document.getElementById('ticker').style.animationPlayState = 'paused';
+        tickerPaused = true;
+      }
+    }
+    function openAddNews(){
+      const news = prompt("Podaj nowy news do tickeru:");
+      if(news){
+        transfers.push(news);
+        renderTicker();
+      }
+    }
+
+    // --- pozostały JS bez zmian ---
+  </script>
+</body>
+</html>
